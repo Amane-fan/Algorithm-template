@@ -5,7 +5,6 @@
 // 有解时 ans[1..m] 为一组解（自由变量取 0）；无解时 ans 清空。
 // 时间 O(n*m*min(n,m) + m^2)，空间 O(nm + m)。
 using F = long double;
-
 // 列主元消元 + 回代；eps 为绝对判零阈值，需按数据尺度调整。
 int gauss(vector<vector<F>> a, vector<F> &ans, F eps = 1e-12L) {
     int n = int(a.size()) - 1, m = int(a[0].size()) - 2;
@@ -52,7 +51,6 @@ int gauss(vector<vector<F>> a, vector<F> &ans, F eps = 1e-12L) {
     }
     return row - 1 == m ? 1 : 0;
 }
-
 // vector<vector<F>> a(n + 1, vector<F>(m + 2));
 // 读入每行 a[i][1..m+1] 后：vector<F> ans; int res = gauss(a, ans);
 // res == -1 时无解；否则可使用 ans[1..m]，res == 0 表示还有其他解。

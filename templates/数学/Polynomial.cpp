@@ -7,10 +7,8 @@
 // 求导、积分 O(n)；乘法、求逆、log、exp、pow、sqrt、除法 O(n log n)。
 // pow 另有 O(log k)，sqrt 另有 O(log^2 mod)；空间 O(n)。
 static_assert(mod == 998244353);
-
 struct Poly : vector<Z> {
     using vector<Z>::vector;
-
     // 取前 n 项，不足补 0；等价于模 x^n，并保证结果长度为 n。
     Poly cut(int n) const {
         assert(n >= 0);
@@ -49,7 +47,6 @@ struct Poly : vector<Z> {
     }
     // 常数乘多项式，与 a * c 等价。
     friend Poly operator*(Z c, Poly a) { return a * c; }
-
     // 原地 NTT，invert=false 为正变换，true 为逆变换；长度须为 2 的幂。
     // 逆变换用正变换后反转下标 1..n-1，再乘 n 的逆元实现。
     static void ntt(Poly &a, bool invert) {
@@ -116,7 +113,6 @@ struct Poly : vector<Z> {
         a.resize(n);
         return a;
     }
-
     // 求导：b[i-1] = i*a[i]；非空时长度减 1，常数与零的导数为空。
     Poly deriv() const {
         int n = size();
@@ -208,7 +204,6 @@ struct Poly : vector<Z> {
         b.insert(b.begin(), shift, Z(0));
         return b;
     }
-
     // 求 r^2=a (mod mod)，无解返回 nullopt；有解取两个根中较小者。
     // Tonelli-Shanks 算法，供幂级数开平方求首个非零系数的根。
     static optional<Z> modSqrt(Z a) {
@@ -267,7 +262,6 @@ struct Poly : vector<Z> {
         b.resize(n);
         return b;
     }
-
     // 多项式带余除法：返回 {Q,R}，使 A=Q*B+R 且 deg R<deg B。
     // B 必须非零；允许输入有末尾零，返回的商与余数均 trim。
     pair<Poly, Poly> divmod(Poly b) const {
@@ -296,7 +290,6 @@ struct Poly : vector<Z> {
         return a.divmod(b).second;
     }
 };
-
 /*
 Poly a = {1, 2, 3}, b = {1, 1};
 auto c = a * b;             // {1, 3, 5, 3}

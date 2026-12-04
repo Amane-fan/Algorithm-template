@@ -29,13 +29,11 @@ array<vector<int>, 2> Hierholzer(const vector<vector<array<int, 2>>> &adj) {
         edge.push_back(e);
     };
     dfs(dfs, s, -1);
-
     edge.pop_back();
     reverse(edge.begin(), edge.end());
     reverse(path.begin(), path.end());
     return {path, edge};
 }
-
 bool check(const vector<vector<array<int, 2>>> &adj, const vector<int> &path) {
     int n = int(adj.size()) - 1;
     int m = 0;

@@ -6,7 +6,6 @@ template <class T>
 struct Fenwick2D {
     int n, m;
     vector<vector<T>> a;
-
     Fenwick2D(int n = 0, int m = 0) { init(n, m); }
     void init(int N, int M) {
         n = N;
@@ -43,7 +42,6 @@ struct Fenwick2D {
              - sum(x2, y1 - 1) + sum(x1 - 1, y1 - 1);
     }
 };
-
 // Fenwick2D<i64> tr(n, m);
 // tr.add(2, 3, 5);          // (2, 3) 加 5。
 // tr.set(2, 3, 7);          // (2, 3) 赋值为 7。

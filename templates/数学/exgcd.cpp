@@ -10,12 +10,10 @@ array<T, 3> exgcd(const T &a, const T &b) {
     auto [g, x, y] = exgcd(b, a % b);
     return {g, y, x - a / b * y};
 }
-
 /*
 // 1. 求 gcd 和一组贝祖系数。
 i64 a = 30, b = 18;
 auto [g, x, y] = exgcd(a, b); // g = 6，且 30 * x + 18 * y = 6。
-
 // 2. 求 a 在模 mod 下的逆元：要求 mod > 1，且 gcd(a, mod) == 1。
 // 先将 a 规范到 [0, mod)，mod 不要求是质数。
 {
@@ -33,7 +31,6 @@ auto [g, x, y] = exgcd(a, b); // g = 6，且 30 * x + 18 * y = 6。
         cout << inv << '\n'; // 4；g != 1 时不存在逆元。
     }
 }
-
 // 3. 解 a * X + b * Y = c：要求 a, b 不同时为 0。
 // 当且仅当 c % g == 0 时有整数解。
 i64 c = 12;

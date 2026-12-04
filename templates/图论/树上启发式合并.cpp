@@ -20,15 +20,10 @@ auto dfs1 = [&](auto &&self, int u, int p) -> void {
     hvy[u] = hc;
 };
 dfs1(dfs1, 1, 0);
-
 auto add = [&](int x) -> void {
-    
 };
-
 auto delSubTree = [&](int x) -> void {
-    
 };
-
 vector<i64> ans(n + 1);
 auto dfs2 = [&](auto &&self, int u, int p, bool keep) -> void {
     for (auto v : adj[u]) {
@@ -37,13 +32,10 @@ auto dfs2 = [&](auto &&self, int u, int p, bool keep) -> void {
         }
         self(self, v, u, false);
     }
-
     if (hvy[u] != 0) {
         self(self, hvy[u], u, true);
     }
-
     add(u);
-
     for (auto v : adj[u]) {
         if (v == p || v == hvy[u]) {
             continue;
@@ -52,9 +44,7 @@ auto dfs2 = [&](auto &&self, int u, int p, bool keep) -> void {
             add(rev[i]);
         }
     }
-
     // ans[u] = 
-
     if (!keep) {
         delSubTree(u);
     }

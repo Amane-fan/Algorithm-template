@@ -12,7 +12,6 @@ vector<int> kmp(const string &s) {
     }
     return pi;
 }
-
 vector<array<int, 26>> automaton(const string &s) {
     int n = (int)s.size() - 1;
     auto pi = kmp(s);

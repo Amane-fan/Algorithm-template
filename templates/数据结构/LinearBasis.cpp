@@ -3,12 +3,10 @@ struct LinearBasis {
     static constexpr int N = __lg(numeric_limits<T>::max());
     array<T, N + 1> b;
     bool zero;
-
     LinearBasis() {
         zero = false;
         b.fill(0);
     }
-
     void insert(T x) {
         for (int i = N; i >= 0; i--) {
             if (x >> i & 1) {
@@ -21,7 +19,6 @@ struct LinearBasis {
         }
         zero = true;
     }
-
     T queryMax() {
         T ans = 0;
         for (int i = N; i >= 0; i--) {
@@ -29,7 +26,6 @@ struct LinearBasis {
         }
         return ans;
     }
-
     T queryMin() {
         if (zero) {
             return T(0);
@@ -43,7 +39,6 @@ struct LinearBasis {
         }
         return res;
     }
-
     bool check(T x) {
         for (int i = N; i >= 0; i--) {
             if (x >> i & 1) {

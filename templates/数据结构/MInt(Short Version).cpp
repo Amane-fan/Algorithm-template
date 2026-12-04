@@ -12,7 +12,6 @@ T power(T a, i64 b) {
     }
     return res;
 }
-
 template <int P>
 struct MInt {
     static_assert(P > 1);
@@ -39,6 +38,5 @@ struct MInt {
     friend bool operator!=(MInt a, MInt b) { return a.x != b.x; }
     friend ostream &operator<<(ostream &os, MInt a) { return os << a.x; }
 };
-
 constexpr int mod = 998244353;
 using Z = MInt<mod>;

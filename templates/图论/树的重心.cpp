@@ -13,7 +13,6 @@ vector<int> g;
             mx = max(mx, siz[v]);
         }
         mx = max(mx, n - siz[u]);
-
         if (mx <= n / 2) {
             g.push_back(u);
         }

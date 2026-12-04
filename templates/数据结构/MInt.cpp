@@ -1,10 +1,8 @@
 template <int mod>
 struct MInt {
     static_assert(mod > 1);
-
 private:
     int x;
-
 public:
     MInt() : x(0) {}
     MInt(i64 v) {
@@ -14,25 +12,20 @@ public:
         }
         x = v;
     }
-
     static constexpr int getMod() {
         return mod;
     }
-
     int val() const {
         return x;
     }
-
     explicit operator int() const {
         return x;
     }
-
     MInt operator-() const {
         MInt res;
         res.x = x == 0 ? 0 : mod - x;
         return res;
     }
-
     MInt &operator+=(const MInt &v) {
         if (x >= mod - v.x) {
             x -= mod - v.x;
@@ -41,7 +34,6 @@ public:
         }
         return *this;
     }
-
     MInt &operator-=(const MInt &v) {
         if (x < v.x) {
             x += mod - v.x;
@@ -50,12 +42,10 @@ public:
         }
         return *this;
     }
-
     MInt &operator*=(const MInt &v) {
         x = i64(x) * v.x % mod;
         return *this;
     }
-
     MInt pow(i64 n) const {
         assert(n >= 0);
         MInt a = *this, res = 1;
@@ -66,7 +56,6 @@ public:
         }
         return res;
     }
-
     MInt inv() const {
         i64 a = x, b = mod, u = 1, v = 0;
         while (b != 0) {
@@ -79,35 +68,27 @@ public:
         assert(a == 1);
         return MInt(u);
     }
-
     MInt &operator/=(const MInt &v) {
         return *this *= v.inv();
     }
-
     friend MInt operator+(MInt a, const MInt &b) {
         return a += b;
     }
-
     friend MInt operator-(MInt a, const MInt &b) {
         return a -= b;
     }
-
     friend MInt operator*(MInt a, const MInt &b) {
         return a *= b;
     }
-
     friend MInt operator/(MInt a, const MInt &b) {
         return a /= b;
     }
-
     friend bool operator==(const MInt &a, const MInt &b) {
         return a.x == b.x;
     }
-
     friend bool operator!=(const MInt &a, const MInt &b) {
         return a.x != b.x;
     }
-
     friend istream &operator>>(istream &is, MInt &v) {
         i64 x;
         if (is >> x) {
@@ -115,11 +96,9 @@ public:
         }
         return is;
     }
-
     friend ostream &operator<<(ostream &os, const MInt &v) {
         return os << v.x;
     }
 };
-
 constexpr int mod = 998244353;
 using Z = MInt<mod>;

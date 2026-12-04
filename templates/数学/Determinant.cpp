@@ -2,7 +2,6 @@
 // 浮点版求实数行列式；模质数版常用于矩阵树定理、计数问题。
 // 约定 0 阶行列式为 1，此时传入 vector(1, vector<T>(1))。
 using F = long double;
-
 // 列主元高斯消元，O(n^3) 时间，O(n^2) 空间。
 // eps 用于判定主元为 0，需按数据尺度调整；不适合求大整数精确值。
 F det(vector<vector<F>> a, F eps = 1e-12L) {
@@ -33,7 +32,6 @@ F det(vector<vector<F>> a, F eps = 1e-12L) {
     }
     return ans;
 }
-
 // 模质数行列式，返回 [0, mod)；要求 mod 为质数且 2 <= mod <= INT_MAX。
 // 依赖 using i64 = long long；乘法用 i64，输入可为负数。
 // 时间 O(n^3 + n log mod)，空间 O(n^2)；合数模数不能使用此版本。
@@ -79,7 +77,6 @@ i64 detMod(vector<vector<i64>> a, int mod) {
     }
     return ans;
 }
-
 // vector<vector<F>> a = {{0, 0, 0}, {0, 1, 2}, {0, 3, 4}};
 // cout << det(a); // -2
 // vector<vector<i64>> b = {{0, 0, 0}, {0, 1, 2}, {0, 3, 4}};

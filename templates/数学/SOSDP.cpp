@@ -13,7 +13,6 @@ void subsetSum(vector<T> &a) {
         }
     }
 }
-
 template <class T>
 void supersetSum(vector<T> &a) {
     int n = a.size();

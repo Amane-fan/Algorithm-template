@@ -1,8 +1,6 @@
 mt19937 rnd(chrono::steady_clock::now().time_since_epoch().count());
-
 template <class T>
 struct Treap {
-
     struct Node {
         T val;
         int l;
@@ -11,27 +9,22 @@ struct Treap {
         int pri;
         Node(const T &v): val(v), l(0), r(0), siz(1), pri(rnd()) {}
     };
-
     vector<Node> tr;
     int root;
-
     Treap() {
         root = newNode(0);
         tr[0].siz = 0;
     }
-
     int newNode(const T &v) {
         tr.push_back(Node(v));
         return (int)tr.size() - 1;
     }
-
     void pushUp(int u) {
         if (u == 0) {
             return;
         }
         tr[u].siz = tr[tr[u].l].siz + tr[tr[u].r].siz + 1;
     }
-
     void split(int u, const T &k, int &x, int &y) {
         if (u == 0) {
             x = y = 0;
@@ -46,7 +39,6 @@ struct Treap {
         }
         pushUp(u);
     }
-
     int merge(int x, int y) {
         if (x == 0 || y == 0) {
             return x == 0 ? y : x;
@@ -61,14 +53,12 @@ struct Treap {
             return y;
         }
     }
-
     void insert(const T &v) {
         int x, y;
         split(root, v, x, y);
         int z = newNode(v);
         root = merge(merge(x, z), y);
     }
-
     bool erase(const T &v) {
         int x, y, z;
         split(root, v, y, z);
@@ -81,7 +71,6 @@ struct Treap {
         root = merge(merge(x, y), z);
         return true;
     }
-
     bool eraseAll(const T &v) {
         int x, y, z;
         split(root, v, y, z);
@@ -93,7 +82,6 @@ struct Treap {
         root = merge(x, z);
         return true;
     }
-
     int rank(const T &v) {
         int u = root;
         int cnt = 0;
@@ -107,7 +95,6 @@ struct Treap {
         }
         return cnt + 1;
     }
-
     T kth(int k) {
         int u = root;
         while (u != 0) {
@@ -123,7 +110,6 @@ struct Treap {
         }
         return -1;
     }
-
     T prev(const T &v) {
         int x, y;
         split(root, v - 1, x, y);
@@ -137,7 +123,6 @@ struct Treap {
         }
         return -1;
     }
-
     T next(const T &v) {
         int x, y;
         split(root, v, x, y);

@@ -15,22 +15,18 @@ auto dfs = [&](auto &&dfs, int u, int p) -> void {
     }
 };
 dfs(dfs, r, 0);
-
 RMQ<int> rmq(seg, [&](int x, int y) {
     if (dep[x] < dep[y]) {
         return x;
     }
     return y;
 });
-
 auto lca = [&](int x, int y) -> int {
     if (dfn[x] > dfn[y]) {
         swap(x, y);
     }
-
     if (dfn[x] + siz[x] - 1 >= dfn[y] + siz[y] - 1) {
         return x;
     }
-
     return par[rmq.query(dfn[x], dfn[y])];
 };

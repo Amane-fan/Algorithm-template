@@ -8,7 +8,6 @@ T floor_div(const T &a, const T &b) {
     }
     return q;
 }
- 
 template <class T>
 T ceil_div(const T &a, const T &b) {
     assert(b != 0);

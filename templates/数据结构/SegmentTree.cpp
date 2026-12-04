@@ -104,12 +104,9 @@ struct SegmentTree {
         return findLast(1, 1, n, l, r, pred);
     }
 };
-
 struct Info {
     bool status;
-
     Info(): status(false) {}
-
     friend Info operator+(const Info &a, const Info &b) {
         if (!a.status) {
             return b;
@@ -119,10 +116,6 @@ struct Info {
         }
         Info c;
         c.status = true;
-
-        
-
         return c;
     }
-    
 };

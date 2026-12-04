@@ -6,7 +6,6 @@ bool chmin(T &a, const T &b) {
 	}
 	return false;
 }
-
 template <class T>
 bool chmax(T &a, const T &b) {
 	if (b > a) {

@@ -4,12 +4,10 @@ struct SCC {
     vector<int> stk;
     vector<int> dfn, low, bel;
     int cur, cnt;
-    
     SCC() {}
     SCC(int N) {
         init(N);
     }
-    
     void init(int N) {
         n = N;
         adj.assign(n + 1, {});
@@ -19,15 +17,12 @@ struct SCC {
         stk.clear();
         cur = cnt = 0;
     }
-    
     void addEdge(int u, int v) {
         adj[u].push_back(v);
     }
-    
     void dfs(int x) {
         dfn[x] = low[x] = cur++;
         stk.push_back(x);
-        
         for (auto y : adj[x]) {
             if (dfn[y] == -1) {
                 dfs(y);
@@ -36,7 +31,6 @@ struct SCC {
                 low[x] = min(low[x], dfn[y]);
             }
         }
-        
         if (dfn[x] == low[x]) {
             int y;
             do {
@@ -47,7 +41,6 @@ struct SCC {
             cnt++;
         }
     }
-    
     pair<int, vector<int>> work() {
         for (int i = 1; i <= n; i++) {
             if (dfn[i] == -1) {

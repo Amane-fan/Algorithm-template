@@ -6,7 +6,6 @@
 i64 mul(i64 a, i64 b, i64 m) {
     return i128(a) * b % m;
 }
-
 i64 power(i64 a, i64 b, i64 m) {
     i64 res = 1 % m;
     for (; b; b >>= 1, a = mul(a, a, m)) {
@@ -16,7 +15,6 @@ i64 power(i64 a, i64 b, i64 m) {
     }
     return res;
 }
-
 bool isprime(i64 n) {
     if (n < 2 || n % 2 == 0) {
         return n == 2;
@@ -44,7 +42,6 @@ bool isprime(i64 n) {
     }
     return true;
 }
-
 // 仅对合数调用，返回任意非平凡因子（不一定是质数）。
 i64 rho(i64 n) {
     if (n % 2 == 0) {
@@ -84,7 +81,6 @@ i64 rho(i64 n) {
         // 仍失败则重新随机起点和常数 c。
     }
 }
-
 vector<i64> factorize(i64 x) {
     assert(x >= 1);
     vector<i64> p;

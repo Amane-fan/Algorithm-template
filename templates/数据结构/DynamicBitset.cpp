@@ -7,7 +7,6 @@
 struct DynamicBitset {
     int n;
     vector<u64> a;
-
     explicit DynamicBitset(int n = 0, bool v = false)
         : n(n), a(n / 64 + (n % 64 != 0), v ? ~u64(0) : 0) {
         trim();
@@ -77,7 +76,6 @@ struct DynamicBitset {
     }
     bool none() const { return !any(); }
     bool all() const { return count() == n; }
-
     // 严格大于 i 的下一个 1，不存在返回 n；find_next(-1) 找第一个 1。
     int find_next(int i) const {
         if (i >= n - 1) {
@@ -97,7 +95,6 @@ struct DynamicBitset {
         }
     }
     int find_first() const { return find_next(-1); }
-
     DynamicBitset &operator&=(const DynamicBitset &b) {
         assert(n == b.n);
         for (int i = 0; i < int(a.size()); i++) {

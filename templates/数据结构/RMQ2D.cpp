@@ -11,11 +11,9 @@ struct RMQ2D {
     vector<int> lg;
     vector<vector<vector<vector<T>>>> f;
     F fun;
-
     RMQ2D(const vector<vector<T>> &a, F fun_) : fun(fun_) {
         init(a);
     }
-
     void init(const vector<vector<T>> &a) {
         assert(a.size() >= 2 && a[1].size() >= 2);
         n = int(a.size()) - 1;
@@ -27,7 +25,6 @@ struct RMQ2D {
         for (int i = 2; i < int(lg.size()); i++) {
             lg[i] = lg[i / 2] + 1;
         }
-
         f.assign(lg[n] + 1, vector<vector<vector<T>>>(lg[m] + 1));
         // f[p][q][i][j] 表示以 (i, j) 为左上角、大小为 2^p * 2^q 的矩形。
         for (int p = 0; p <= lg[n]; p++) {
@@ -53,7 +50,6 @@ struct RMQ2D {
             }
         }
     }
-
     T query(int x1, int y1, int x2, int y2) const {
         assert(1 <= x1 && x1 <= x2 && x2 <= n);
         assert(1 <= y1 && y1 <= y2 && y2 <= m);

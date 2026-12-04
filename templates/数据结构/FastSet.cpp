@@ -3,7 +3,6 @@
 struct FastSet {
     int n;
     vector<vector<u64>> a;
-
     FastSet(int N = 0) {
         init(N);
     }

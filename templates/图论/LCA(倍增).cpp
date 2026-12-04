@@ -1,7 +1,6 @@
 int N = __lg(n - 1);
 vector<int> dep(n + 1);
 vector f(n + 1, vector<int>(N + 1));
-
 auto dfs = [&](auto &&dfs, int u, int p) -> void {
     dep[u] = dep[p] + 1;
     f[u][0] = p;
@@ -14,7 +13,6 @@ auto dfs = [&](auto &&dfs, int u, int p) -> void {
     }
 };
 dfs(dfs, s, 0);
-
 auto lca = [&](int x, int y) -> int {
     if (dep[x] < dep[y]) swap(x, y);
     int d = dep[x] - dep[y];
@@ -23,7 +21,6 @@ auto lca = [&](int x, int y) -> int {
             x = f[x][i];
         }
     }
-
     if (x == y) return x;
     for (int i = N; i >= 0; i--) {
         if (f[x][i] != f[y][i]) {

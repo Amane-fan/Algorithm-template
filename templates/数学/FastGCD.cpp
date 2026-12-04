@@ -8,11 +8,9 @@ struct FastGCD {
     int n, m;
     vector<array<int, 3>> f;
     vector<int> g;
-
     FastGCD(int N = 0) {
         init(N);
     }
-
     void init(int N) {
         assert(N >= 0);
         n = N;
@@ -21,7 +19,6 @@ struct FastGCD {
             m++;
         }
         f.assign(size_t(n) + 1, {1, 1, 1});
-
         vector<int> lp(size_t(n) + 1), prime;
         for (int i = 2; i <= n; i++) {
             if (lp[i] == 0) {
@@ -35,7 +32,6 @@ struct FastGCD {
                 lp[i * p] = p;
             }
         }
-
         // 三个因子有序，且每个合数因子都不超过 sqrt(n)。
         for (int i = 2; i <= n; i++) {
             f[i] = f[i / lp[i]];
@@ -47,7 +43,6 @@ struct FastGCD {
                 swap(f[i][1], f[i][2]);
             }
         }
-
         g.assign(size_t(m + 1) * (m + 1), 0);
         for (int i = 0; i <= m; i++) {
             g[size_t(i) * (m + 1)] = g[i] = i;
@@ -60,7 +55,6 @@ struct FastGCD {
             }
         }
     }
-
     int query(int a, int b) const {
         assert(a >= 0 && b >= 0);
         if (a > b) {
@@ -70,7 +64,6 @@ struct FastGCD {
         if (a == 0) {
             return b;
         }
-
         int ans = 1;
         for (int p : f[a]) {
             if (p == 1) {

@@ -3,18 +3,15 @@ struct Comb {
     vector<Z> _fac;
     vector<Z> _invfac;
     vector<Z> _inv;
-    
     Comb() : n{0}, _fac{1}, _invfac{1}, _inv{0} {}
     Comb(int n) : Comb() {
         init(n);
     }
-    
     void init(int m) {
         if (m <= n) return;
         _fac.resize(m + 1);
         _invfac.resize(m + 1);
         _inv.resize(m + 1);
-        
         for (int i = n + 1; i <= m; i++) {
             _fac[i] = _fac[i - 1] * i;
         }
@@ -25,7 +22,6 @@ struct Comb {
         }
         n = m;
     }
-    
     Z fac(int m) {
         if (m > n) init(2 * m);
         return _fac[m];

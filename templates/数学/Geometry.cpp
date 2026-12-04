@@ -15,7 +15,6 @@ int sgn(T x) {
     }
     return (x > 0) - (x < 0);
 }
-
 template <class T>
 struct Point {
     T x, y;
@@ -36,14 +35,12 @@ struct Point {
         return is >> p.x >> p.y;
     }
 };
-
 template <class T>
 struct Line {
     Point<T> a, b;
     // 用两点表示直线 / 线段；有向直线的方向为 a -> b。
     Line(const Point<T> &a = {}, const Point<T> &b = {}) : a(a), b(b) {}
 };
-
 // 将坐标转为浮点类型 F，便于进行实数除法和几何构造。
 template <class T>
 Point<F> toFloat(const Point<T> &p) { return {F(p.x), F(p.y)}; }
@@ -283,7 +280,6 @@ T convexDiameter2(const vector<Point<T>> &p) {
     }
     return ans;
 }
-
 // using P = Point<i64>; vector<P> ps = {{0, 0}, {2, 0}, {0, 2}};
 // auto hull = convexHull(ps);
 // cout << area(hull) << ' ' << sqrt(F(convexDiameter2(hull))); // 2, sqrt(8)

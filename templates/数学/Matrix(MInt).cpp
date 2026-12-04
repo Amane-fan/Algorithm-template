@@ -1,6 +1,5 @@
 constexpr int N = 2;
 using Mat = array<array<Z, N>, N>;
- 
 Mat operator*(const Mat &a, const Mat &b) {
     Mat res {};
     for (int i = 0; i < N; i++) {
@@ -12,13 +11,11 @@ Mat operator*(const Mat &a, const Mat &b) {
     }
     return res;
 }
- 
 Mat power(Mat a, i64 b) {
     Mat res {};
     for (int i = 0; i < N; i++) {
         res[i][i] = 1;
 	}
- 
     while (b) {
         if (b & 1) {
             res = res * a;

@@ -12,7 +12,6 @@ array<i64, 2> exCRT(const vector<array<i64, 2>> &a) {
         auto [g, u, v] = self(self, y, x % y);
         return {g, v, u - x / y * v};
     };
-
     i64 r = 0, m = 1;
     for (auto [b, mod] : a) {
         assert(mod > 0);
@@ -20,13 +19,11 @@ array<i64, 2> exCRT(const vector<array<i64, 2>> &a) {
         if (b < 0) {
             b += mod;
         }
-
         auto [g, x, y] = exgcd(exgcd, m, mod);
         i128 d = i128(b) - r;
         if (d % g != 0) {
             return {0, 0};
         }
-
         // 令新解为 r + m * t，求 (m / g) * t ≡ d / g (mod mod / g)。
         i128 q = mod / g;
         i128 t = d / g * x % q;
@@ -40,7 +37,6 @@ array<i64, 2> exCRT(const vector<array<i64, 2>> &a) {
     }
     return {r, m};
 }
-
 /*
 vector<array<i64, 2>> a = {{2, 6}, {5, 9}};
 auto [r, m] = exCRT(a); // r = 14, m = 18，即 x = 14 + 18k。

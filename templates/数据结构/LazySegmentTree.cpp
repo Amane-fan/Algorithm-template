@@ -136,12 +136,9 @@ struct LazySegmentTree {
         return findLast(1, 1, n, l, r, pred);
     }
 };
-
 struct Tag {
     bool status;
-
     Tag(): status(false) {}
-
     void apply(const Tag &t) {
         if (!t.status) {
             return;
@@ -150,22 +147,16 @@ struct Tag {
             *this = t;
             return;
         }
-
     }
 };
-
 struct Info {
     bool status;
-
     Info(): status(false) {}
-    
     void apply(const Tag &t) {
         if (!t.status) {
             return;
         }
-        
     }
-
     friend Info operator+(const Info &a, const Info &b) {
         if (!a.status) {
             return b;
@@ -175,10 +166,6 @@ struct Info {
         }
         Info c;
         c.status = true;
-
-        
-
         return c;
     }
-
 };

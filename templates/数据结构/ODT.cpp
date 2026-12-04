@@ -15,7 +15,6 @@ struct ODT {
     };
     int n;
     set<Node> s;
-
     ODT(int n = 0, i64 v = 0) { init(n, v); }
     ODT(const vector<i64> &a) { init(a); }
     void init(int N, i64 v = 0) {
@@ -89,7 +88,6 @@ struct ODT {
         return 0;
     }
 };
-
 // ODT tr(n);                  // 初始全 0；ODT tr(n, v) 初始全 v。
 // vector<i64> a = {0, 3, 1, 1, 5};
 // ODT tr(a);                  // a[1..4]，a[0] 不用。
