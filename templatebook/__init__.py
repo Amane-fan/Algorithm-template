@@ -1,1 +1,1 @@
-"""Directory-driven Markdown and Typst template books."""
+"""Directory-driven Typst template books."""

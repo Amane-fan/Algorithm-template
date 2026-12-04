@@ -6,11 +6,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import uuid
+from dataclasses import replace
 from pathlib import Path
 
-from .export import STYLE, build
+from .export import build
 from .project import BuildError, load_project, natural_key
 
 
@@ -56,74 +56,38 @@ def compile_pdf(project, override=None):
     compiler = find_compiler(project, override)
     cache = Path(os.environ.get("TYPST_PACKAGE_CACHE_PATH", project.root / ".cache" / "typst"))
     cache.mkdir(parents=True, exist_ok=True)
-    # Keep the last successful PDF on errors; also avoids Tinymist's stem/directory collision.
+    project.output.mkdir(parents=True, exist_ok=True)
+    destination = project.output / "templates.pdf"
+    # Stage the Typst inputs and PDF together so only the finished PDF is published.
     with tempfile.TemporaryDirectory(prefix=".templatebook-", dir=project.output) as directory:
-        temporary = Path(directory) / "templates.pdf"
-        result = subprocess.run([compiler, "compile", "--root", str(project.root), "--package-cache-path", str(cache.resolve()), str(project.output / "templates.typ"), str(temporary)], cwd=project.root)
+        staging = Path(directory)
+        build(replace(project, output=staging))
+        temporary = staging / destination.name
+        result = subprocess.run(
+            [compiler, "compile", "--root", str(project.root), "--package-cache-path", str(cache.resolve()),
+             str(staging / "templates.typ"), str(temporary)],
+            cwd=project.root,
+        )
         if result.returncode or not temporary.is_file():
-            raise BuildError("PDF 编译失败。上方为 Typst 原始错误；templates.typ 的 source 注释可定位源模块。")
-        publish_pdf(temporary, project.output / "templates.pdf")
-    print(f"PDF: {project.output / 'templates.pdf'}")
-
-
-def snapshot(project):
-    paths = [project.config_path, STYLE, STYLE.parent / "code.tmTheme"]
-    paths.extend(p for p in project.source.rglob("*") if p.is_file())
-    # Local includes / images outside source also trigger preview rebuilds.
-    paths.extend(p for p in project.root.rglob("*") if p.is_file() and
-                 p.suffix.lower() in (".png", ".jpg", ".jpeg", ".svg", ".typ") and
-                 not any(part.startswith(".") for part in p.relative_to(project.root).parts) and
-                 p.name not in ("templates.typ",) and
-                 not p.is_relative_to(project.root / "tmp"))
-    return tuple(sorted((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in set(paths) if p.exists()))
+            raise BuildError("PDF 编译失败。请查看上方的 Typst 错误。")
+        publish_pdf(temporary, destination)
+    print(f"PDF: {destination}")
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="将目录中的算法模板构建为 templates.md / templates.typ / templates.pdf")
-    parser.add_argument("command", nargs="?", default="build", choices=["build", "pdf", "watch", "check", "list"])
+    parser = argparse.ArgumentParser(description="从 templates/ 中的算法模板生成 templates.pdf")
     parser.add_argument("--config", type=Path, default=Path(__file__).resolve().parent.parent / "templates.toml")
     parser.add_argument("--compiler", help="Typst / Tinymist 可执行文件路径")
-    parser.add_argument("--no-pdf", action="store_true", help="watch 时只生成 Markdown / Typst")
     args = parser.parse_args(argv)
     try:
         project = load_project(args.config)
         for warning in project.warnings:
             print("提示: " + warning, file=sys.stderr)
-        if args.command == "list":
-            for entry in project.walk():
-                print("  " * (entry.level - 1) + entry.title + f" [{entry.key}]")
-            return 0
-        if args.command == "check":
-            from .export import render
-            render(project)
-            print(f"检查通过：{len(project.modules)} 个模块。语法和排版检查请运行 pdf。")
-            return 0
-        build(project)
-        print(f"已生成 templates.md / templates.typ：{len(project.modules)} 个模块。")
-        if args.command == "pdf" or (args.command == "watch" and not args.no_pdf):
-            compile_pdf(project, args.compiler)
-        if args.command != "watch":
-            return 0
-        print("正在监听模板、配置、样式和本地图片；Ctrl+C 退出。")
-        previous = snapshot(project)
-        while True:
-            time.sleep(0.8)
-            current = snapshot(project)
-            if current == previous:
-                continue
-            previous = current
-            try:
-                project = load_project(args.config)
-                build(project)
-                if not args.no_pdf:
-                    compile_pdf(project, args.compiler)
-                previous = snapshot(project)
-                print("已更新。", flush=True)
-            except (BuildError, OSError) as exc:
-                print(f"更新失败，修正后将重试: {exc}", file=sys.stderr, flush=True)
+        compile_pdf(project, args.compiler)
     except KeyboardInterrupt:
-        print("\n已停止监听。")
-        return 0
+        print("\n已取消 PDF 生成。", file=sys.stderr)
+        return 130
     except (BuildError, OSError) as exc:
         print(f"错误: {exc}", file=sys.stderr)
         return 1
+    return 0

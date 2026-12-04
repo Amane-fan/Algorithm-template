@@ -2,7 +2,7 @@
 source = "templates"
 output = "."
 
-# 同时从 Markdown 和 Typst 排除；支持 *, ?, **，目录名以 / 结尾。
+# 排除模板模块；支持 *, ?, **，目录名以 / 结尾。
 # 例如：["Others/test.cpp", "**/draft*", "Java/"]
 exclude = ["Java/", "**/MInt.cpp", "**/Matrix(MInt).cpp", "**/Comb(MInt).cpp"]
 
@@ -43,7 +43,7 @@ section_new_page = false
 # "DataStructure" = ["DSU.cpp", "Fenwick.cpp", "SegmentTree.cpp"]
 
 [languages]
-# 可扩展后缀到 Typst / Markdown 高亮语言的映射。
+# 可扩展后缀到 Typst 高亮语言的映射。
 # 未配置的文本文件会以普通代码块展示，并输出提示；图片不作为模块收录。
 # ".rs" = "rust"
 

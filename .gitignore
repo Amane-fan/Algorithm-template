@@ -13,3 +13,4 @@ __pycache__/
 .templatebook-*.typ
 .templatebook-*.tmTheme
 /templates.typ
+/生成 PDF.lnk

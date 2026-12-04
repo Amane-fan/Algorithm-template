@@ -2,15 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import os
-import subprocess
-import sys
 import tempfile
-import time
 import unittest
 from unittest.mock import patch
 from pathlib import Path
 
-from templatebook.cli import compile_pdf, publish_pdf, snapshot
+from templatebook.cli import compile_pdf, main, publish_pdf
 from templatebook.export import build, render
 from templatebook.project import BuildError, glob_match, load_project
 
@@ -36,15 +33,15 @@ class BuildTests(unittest.TestCase):
     def configure(self, content):
         self.config.write_text('source = "templates"\noutput = "dist"\n' + content, encoding="utf-8")
 
-    def test_exclude_globs_apply_to_both_outputs(self):
+    def test_exclude_globs_apply_to_typst_output(self):
         self.file("Math/keep.cpp", "int KEEP = 1;\n")
         self.file("Math/skip.cpp", "int SECRET = 2;\n")
         self.file("Math/deep/draft.py", "SECRET = 3\n")
         self.file("Java/Main.java", "class SECRET {}\n")
         self.configure('exclude = ["Math/skip.cpp", "**/draft*", "Java/"]\n')
         project = load_project(self.config)
-        md, typ = render(project)
-        self.assertNotIn("SECRET", md)
+        typ = render(project)
+        self.assertIn("Math/keep.cpp", typ)
         self.assertNotIn("skip.cpp", typ)
         self.assertNotIn("draft", typ)
         self.assertNotIn("Java", typ)
@@ -70,22 +67,22 @@ class BuildTests(unittest.TestCase):
         digest = hashlib.sha256(path.read_bytes()).digest()
         project = load_project(self.config)
         build(project)
-        first = (project.output / "templates.md").read_bytes()
+        output = project.output / "templates.typ"
+        first = output.read_bytes()
         build(project)
-        self.assertEqual(first, (project.output / "templates.md").read_bytes())
+        self.assertEqual(first, output.read_bytes())
+        self.assertFalse((project.output / "templates.md").exists())
         self.assertEqual(digest, hashlib.sha256(path.read_bytes()).digest())
-        self.assertIn("````cpp", first.decode())
+        self.assertIn('#raw(read("../templates/Code/a.cpp"), block: true, lang: "cpp")', first.decode())
 
-    def test_markdown_images_tables_math_and_reference_isolation(self):
+    def test_markdown_modules_use_cmarker_with_local_resources(self):
         self.file("Notes/intro.md", '# 标题\n\n**文字** 和 $x^2$。\n\n![图][same]\n\n[same]: <images/a b.svg>\n\n| a | b |\n| --- | ---: |\n| 1 | 2 |\n\n$$\n\\sum_{i=1}^n i\n$$\n')
         project = load_project(self.config)
-        md, typ = render(project)
-        self.assertIn("#### 标题", md)
-        self.assertIn("../templates/Notes/images/a%20b.svg", md)
-        self.assertNotIn("[same]:", md)
-        self.assertIn("| 1 | 2 |", md)
-        self.assertIn("\\sum_{i=1}^n i", md)
+        typ = render(project)
         self.assertIn("cmarker.render", typ)
+        self.assertIn('read("../templates/Notes/intro.md")', typ)
+        self.assertIn('"../templates/Notes/" + path', typ)
+        self.assertIn(f'label-prefix: "{project.modules[0].anchor}-"', typ)
         self.assertIn("math: mitex", typ)
 
     def test_typst_includes_are_native_and_languages_correct(self):
@@ -93,22 +90,22 @@ class BuildTests(unittest.TestCase):
         self.file("Mixed/main.java", "class Main {}\n")
         self.file("Mixed/solve.py", "print(1)\n")
         self.file("Mixed/run.sh", "echo ok\n")
-        md, typ = render(load_project(self.config))
+        typ = render(load_project(self.config))
         for language in ("java", "python", "bash"):
-            self.assertIn("```" + language, md)
             self.assertIn('lang: "' + language + '"', typ)
         self.assertIn('#include "../templates/Mixed/native.typ"', typ)
-        self.assertIn("```typst", md)
 
-    def test_bad_markdown_keeps_previous_outputs(self):
+    def test_bad_markdown_keeps_previous_typst_output(self):
         path = self.file("Notes/a.md", "valid\n")
         project = load_project(self.config)
         build(project)
-        original = (project.output / "templates.md").read_bytes()
+        output = project.output / "templates.typ"
+        original = output.read_bytes()
+        self.file("Code/new.cpp", "int x;\n")
         path.write_text("hello\n\n<div>unsupported</div>\n", encoding="utf-8")
         with self.assertRaisesRegex(BuildError, r"a.md:3"):
             build(load_project(self.config))
-        self.assertEqual(original, (project.output / "templates.md").read_bytes())
+        self.assertEqual(original, output.read_bytes())
 
     def test_invalid_config_encoding_and_missing_cover(self):
         self.file("Code/a.cpp", "int x;\n")
@@ -121,15 +118,6 @@ class BuildTests(unittest.TestCase):
         (self.root / "templates/Code/a.cpp").write_bytes(b"\xff")
         with self.assertRaisesRegex(BuildError, "UTF-8"):
             load_project(self.config)
-
-    def test_snapshot_detects_module_addition_and_removal(self):
-        self.file("Code/a.cpp", "1\n")
-        project = load_project(self.config)
-        before = snapshot(project)
-        new = self.file("Code/b.cpp", "2\n")
-        self.assertNotEqual(before, snapshot(project))
-        new.unlink()
-        self.assertEqual(before, snapshot(project))
 
     def test_pdf_publish_preserves_previous_file_when_locked(self):
         source = self.root / "compiled.pdf"
@@ -168,32 +156,6 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(advapi.GetSecurityDescriptorControl(descriptor, ctypes.byref(control), ctypes.byref(revision)))
         self.assertFalse(control.value & 0x1000, "Published PDF must not retain the private temporary directory's protected ACL")
 
-    def test_watch_rebuilds_and_recovers_from_invalid_config(self):
-        path = self.file("Code/a.py", "print('first')\n")
-        command = [sys.executable, "-u", str(Path(__file__).resolve().parent.parent / "build.py"), "watch", "--no-pdf", "--config", str(self.config)]
-        process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        self.addCleanup(lambda: process.wait(timeout=5))
-        self.addCleanup(process.terminate)
-        output = self.root / "dist/templates.md"
-
-        def wait_for(fragment):
-            deadline = time.monotonic() + 8
-            while time.monotonic() < deadline:
-                if output.exists() and fragment in output.read_text(encoding="utf-8"):
-                    return
-                time.sleep(0.1)
-            self.fail(f"watch did not produce {fragment!r}")
-
-        wait_for("first")
-        path.write_text("print('second')\n", encoding="utf-8")
-        wait_for("second")
-        self.configure("exclude = [")
-        time.sleep(1.2)
-        self.assertIsNone(process.poll())
-        self.configure("")
-        path.write_text("print('recovered')\n", encoding="utf-8")
-        wait_for("recovered")
-
     @unittest.skipUnless(os.environ.get("TEMPLATEBOOK_TEST_PDF") == "1", "set TEMPLATEBOOK_TEST_PDF=1 for real Typst compilation")
     def test_compile_mixed_formats_and_image_cover(self):
         import shutil
@@ -204,21 +166,21 @@ class BuildTests(unittest.TestCase):
                 shutil.copyfile(path, target)
         self.configure('[cover]\nimage = "templates/Mixed/assets/diagram.svg"\n[layout]\nfont = ["Noto Sans SC"]\ncode_font = ["DejaVu Sans Mono", "Noto Sans SC"]\n')
         project = load_project(self.config)
-        build(project)
-        compile_pdf(project)
+        self.assertEqual(main(["--config", str(self.config)]), 0)
         pdf = project.output / "templates.pdf"
         self.assertTrue(pdf.read_bytes().startswith(b"%PDF-"))
         self.assertGreater(pdf.stat().st_size, 10000)
+        self.assertEqual(list(project.output.iterdir()), [pdf])
         # Keep a review copy only when explicitly requested by the local verification run.
         if destination := os.environ.get("TEMPLATEBOOK_QA_PDF"):
             shutil.copyfile(pdf, destination)
         previous = pdf.read_bytes()
         self.file("Mixed/broken.typ", "#undefined_function()\n")
         project = load_project(self.config)
-        build(project)
         with self.assertRaises(BuildError):
             compile_pdf(project)
         self.assertEqual(previous, pdf.read_bytes())
+        self.assertEqual(list(project.output.iterdir()), [pdf])
 
 
 if __name__ == "__main__":
