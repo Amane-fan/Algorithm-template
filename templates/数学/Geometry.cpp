@@ -1,11 +1,6 @@
-// GNU C++17；整数坐标用 Point<i64>，浮点坐标用 Point<F>。
-// 点积 / 叉积 / 面积和等均使用 T，须保证所有中间结果在 T 的范围内。
-// 需要更大整数范围时使用 Point<i128>；整数坐标的除法仍是整数除法。
-// 浮点判定用绝对 eps，需按题目尺度调整；排序、去重使用精确比较。
 using F = long double;
 constexpr F eps = 1e-8L;
 const F pi = acos(-1.L);
-// 符号：返回 -1/0/1；整数精确判定，浮点 |x| < eps 视为 0。
 template <class T>
 int sgn(T x) {
     if constexpr (is_floating_point_v<T>) {
@@ -99,6 +94,23 @@ template <class T>
 F angle(const Point<T> &a, const Point<T> &b) {
     auto u = normalize(a), v = normalize(b);
     return atan2(fabs(cross(u, v)), dot(u, v));
+}
+// 原点排最前，其余点从正 x 轴起逆时针排序，同角时从近到远，O(n log n)。
+template <class T>
+void polarSort(vector<Point<T>> &p) {
+    auto half = [](const Point<T> &a) {
+        if (a.x == 0 && a.y == 0) {
+            return 0;
+        }
+        return (a.y > 0 || (a.y == 0 && a.x > 0)) ? 1 : 2;
+    };
+    sort(p.begin(), p.end(), [&](const Point<T> &a, const Point<T> &b) {
+        int ha = half(a), hb = half(b);
+        if (ha != hb) {
+            return ha < hb;
+        }
+        return cross(a, b) > 0;
+    });
 }
 // 判断两条直线是否平行（含重合）；两条直线均须端点不同。
 template <class T>
@@ -280,8 +292,3 @@ T convexDiameter2(const vector<Point<T>> &p) {
     }
     return ans;
 }
-// using P = Point<i64>; vector<P> ps = {{0, 0}, {2, 0}, {0, 2}};
-// auto hull = convexHull(ps);
-// cout << area(hull) << ' ' << sqrt(F(convexDiameter2(hull))); // 2, sqrt(8)
-// pointPolygonRelation(P(1, 1), hull) == 0；pointInPolygon 包含边界。
-// Point 的 == 改为精确相等；浮点近似判等用 samePoint(a, b)。
